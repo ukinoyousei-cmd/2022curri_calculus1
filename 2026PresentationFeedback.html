@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미적분Ⅰ 심화탐구발표 피드백</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#10142a);--card:light-dark(#fff,#1a2042);--ink:light-dark(#18204a,#e9ecf8);--mute:light-dark(#5a6290,#a6add0);--line:light-dark(#e2e6f2,#262e57);--band:#26317a;--acc:#ffcf3f;--good:light-dark(#fff1bd,#463b10);--goodB:#e2a900;--q:light-dark(#d8eeff,#15385a);--qB:#2b8ad6;--sug:light-dark(#ffdfe9,#4f1f35);--sugB:#de4b7c;--bad:#d23a3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{font-family:"Do Hyeon","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 18px;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--band);color:#fff}.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}.danger{background:var(--bad);color:#fff}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.err{color:var(--bad)}.ok{color:#1f8a4c}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--band);color:#fff;padding:22px 0 0}
+header .top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(30px,5vw,46px)}
+header .sub{opacity:.85;margin-top:6px}
+.who{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 4px 4px 14px}
+.who button{min-height:36px;background:var(--acc);color:#1a1a1a;border-radius:999px;padding:0 14px;font-size:14px}
+nav{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+nav button{background:transparent;color:#fff;opacity:.75;border-radius:12px 12px 0 0;padding:0 20px;flex:none}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+#status{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:var(--acc);color:#1a1a1a}
+
+main{padding:22px 0 60px}
+.entry{max-width:460px;margin:30px auto}
+.entry h2{font-size:32px;margin-bottom:6px}
+.field{display:grid;gap:6px;margin-top:16px}
+.field>span{font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.types label{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:64px;padding:10px 12px;border-radius:12px;border:2px solid transparent;cursor:pointer;font-weight:600;line-height:1.25}
+.types label small{font-weight:400;font-size:13px;color:var(--mute)}
+.types input{position:absolute;opacity:0;width:1px;height:1px}
+.types label:focus-within{outline:3px solid var(--acc)}
+.t-good{background:var(--good)}.t-q{background:var(--q)}.t-sug{background:var(--sug)}
+.types .t-good:has(input:checked){border-color:var(--goodB)}.types .t-q:has(input:checked){border-color:var(--qB)}.types .t-sug:has(input:checked){border-color:var(--sugB)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.count{margin-left:auto;font-size:14px;color:var(--mute)}
+#formMsg{min-height:24px;margin-top:10px;font-weight:600}
+.mine h2{font-size:28px;margin-bottom:12px}
+.item{border-radius:12px;padding:12px 14px;margin-top:10px;border-left:5px solid}
+.item.good{background:var(--good);border-color:var(--goodB)}.item.q{background:var(--q);border-color:var(--qB)}.item.sug{background:var(--sug);border-color:var(--sugB)}
+.item .meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 10px}
+.item .txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
+.item .acts{display:flex;gap:6px;justify-content:flex-end}
+.item .acts button{min-height:36px;padding:0 12px;font-size:14px}
+.tag{font-weight:600;color:var(--ink)}
+.flag{display:inline-block;background:var(--bad);color:#fff;border-radius:6px;padding:0 6px;font-size:12px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:0 16px;font-weight:600;display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
+.chip b{background:var(--band);color:#fff;border-radius:999px;font-size:13px;padding:0 8px;line-height:22px}
+.chip[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.chip[aria-pressed=true] b{background:var(--acc);color:#1a1a1a}
+.boardHead{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin:26px 0 14px}
+.boardHead h2{font-size:clamp(32px,5vw,48px)}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}}
+.colHead{font-family:"Do Hyeon",sans-serif;font-size:24px;padding:10px 14px;border-radius:12px 12px 0 0;display:flex;justify-content:space-between}
+.col{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:180px}
+.col .list{padding:10px;display:grid;gap:10px}
+.note{border-radius:10px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.note .txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.note .by{font-size:13px;color:var(--mute);margin-top:6px}
+.empty{padding:16px;color:var(--mute);font-size:14px}
+
+.adminGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:860px){.adminGrid{grid-template-columns:minmax(0,1fr)}}
+.adminGrid h3,.posts h3{font-size:24px;margin-bottom:6px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}
+.stats div{font-size:14px;color:var(--mute)}.stats strong{display:block;font-size:30px;color:var(--ink);font-family:"Do Hyeon",sans-serif;font-weight:400}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:0}
+.linkbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--band);color:#fff;font-weight:600;text-decoration:none;margin:4px 6px 4px 0}
+.linkbtn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.posts{margin-top:18px}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+@media(max-width:700px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+tr.isHidden td{opacity:.55}
+tr.isFlag{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+td.acts{white-space:nowrap}
+td.acts button{min-height:34px;padding:0 10px;font-size:13px;margin:2px}
+@media(max-width:600px){table{font-size:13px}thead{display:none}tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}td{border:0;padding:3px 0;padding-inline-start:6em}td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mute)}td.acts{white-space:normal}}
+
+dialog{border:0;border-radius:16px;padding:22px;width:min(520px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,14,40,.55)}
+dialog h3{font-size:26px}
+.dlgActs{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:9}
+
+.live{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.live::before{content:"";width:9px;height:9px;border-radius:50%;background:#1fbf5c;box-shadow:0 0 0 0 rgba(31,191,92,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(31,191,92,0)}100%{box-shadow:0 0 0 0 rgba(31,191,92,0)}}
+.note.new{animation:pop .9s ease-out}
+@keyframes pop{0%{transform:scale(.92);box-shadow:0 0 0 4px var(--acc)}100%{transform:none}}
+
+.cast{display:flex;gap:4px;align-items:flex-end;margin-left:auto}
+.cast span{width:62px;display:block}
+@media(max-width:720px){.cast{display:none}}
+.entry .cast{display:flex;justify-content:center;gap:10px;margin:0 0 10px}
+.entry .cast span{width:70px}
+.types label{padding-right:50px}
+.types .ico{position:absolute;right:4px;bottom:2px;width:40px;pointer-events:none}
+.colHead{align-items:center}
+.colHead .ico{width:40px;margin:-6px 6px -10px -4px;flex:none}
+.colHead .lbl{display:flex;align-items:center}
+.mineHead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.mineHead h2{margin:0}
+.mineHead .ico{width:64px;flex:none}
+.empty .ico{width:56px;display:block;margin:0 auto 6px}
+.empty.moaEmpty{text-align:center}
+#v-boards:fullscreen{background:var(--bg);padding:24px;overflow:auto}
+.gbtn{display:inline-flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);width:100%;justify-content:center}
+.gbtn svg{width:20px;height:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>미적분Ⅰ 심화탐구발표 피드백</h1>
+        <div class="sub">친구의 탐구 발표를 듣고, 좋은 점 · 궁금한 점 · 제안하고 싶은 점을 남겨 주세요.</div>
+      </div>
+      <div class="cast" aria-hidden="true"><span data-ch="limi"></span><span data-ch="midi"></span><span data-ch="inti"></span><span data-ch="moa"></span></div>
+      <div class="who" id="who" hidden><span id="whoName"></span><button id="changeMe" type="button">변경</button></div>
+    </div>
+    <nav role="tablist">
+      <button role="tab" data-tab="write" aria-selected="true">피드백 쓰기</button>
+      <button role="tab" data-tab="boards" aria-selected="false">발표자 보드</button>
+      <button role="tab" data-tab="admin" aria-selected="false" id="tabAdmin" hidden>교사 관리</button>
+    </nav>
+  </div>
+</header>
+<div class="wrap"><div id="status" hidden></div></div>
+
+<main class="wrap">
+  <section id="v-write">
+    <div id="entry" class="card entry" hidden>
+      <div class="cast" aria-hidden="true"><span data-ch="limi"></span><span data-ch="midi"></span><span data-ch="inti"></span><span data-ch="moa"></span></div>
+      <h2>입장하기</h2>
+      <p class="mute">학급을 고르고 이름을 적어 주세요. 내가 쓴 글은 <b>지금 쓰는 이 기기·브라우저</b>에서 수정하거나 지울 수 있어요.</p>
+      <form id="entryForm">
+        <label class="field"><span>학급</span><select id="cls"><option value="">불러오는 중…</option></select></label>
+        <label class="field"><span>이름</span><input id="nm" maxlength="12" autocomplete="off" placeholder="예: 김미적"></label>
+        <div id="entryMsg" class="err small" style="min-height:22px;margin-top:8px"></div>
+        <button class="btn" id="entryBtn" style="width:100%;margin-top:6px">입장</button>
+      </form>
+    </div>
+    <div id="writer" class="cols" hidden>
+      <form id="fbForm" class="card">
+        <h2 style="font-size:30px">피드백 남기기</h2>
+        <label class="field"><span>발표자 이름</span>
+          <input id="presenter" list="presList" maxlength="20" autocomplete="off" placeholder="발표한 친구 이름">
+          <datalist id="presList"></datalist>
+        </label>
+        <div class="field"><span>어떤 피드백인가요?</span>
+          <div class="types" role="radiogroup">
+            <label class="t-good"><input type="radio" name="typ" value="good">좋은 점<small>인상 깊었던 부분</small><span class="ico" data-ch="inti" aria-hidden="true"></span></label>
+            <label class="t-q"><input type="radio" name="typ" value="q">궁금한 점<small>더 알고 싶은 것</small><span class="ico" data-ch="limi" aria-hidden="true"></span></label>
+            <label class="t-sug"><input type="radio" name="typ" value="sug">제안하고 싶은 점<small>이렇게 해보면?</small><span class="ico" data-ch="midi" aria-hidden="true"></span></label>
+          </div>
+        </div>
+        <label class="field"><span>피드백 내용</span>
+          <textarea id="fbText" rows="4" maxlength="300" placeholder="발표를 들으며 느낀 점을 간단히 적어 주세요."></textarea>
+        </label>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="postBtn">게시</button>
+          <span class="count" id="cnt">0 / 300</span>
+        </div>
+        <div id="formMsg"></div>
+      </form>
+      <section class="mine">
+        <div class="mineHead"><span class="ico" id="moaIco" aria-hidden="true"></span><h2>내가 쓴 피드백</h2></div>
+        <p class="mute small" id="mineHint">게시한 피드백은 언제든 수정하거나 지울 수 있어요.</p>
+        <div id="mineList"><div class="card empty">불러오는 중…</div></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="v-boards" hidden>
+    <div class="row"><h2 style="font-size:30px">발표자를 눌러 보드를 열어요</h2><span class="live" style="margin-left:auto">실시간</span><button type="button" class="ghost" id="fsBtn">크게 보기</button></div>
+    <p class="mute small" style="margin:4px 0 14px">숫자는 모인 피드백 수예요. 보드를 열어 두면 새 피드백이 바로 나타납니다.</p>
+    <div class="chips" id="presChips"></div>
+    <div id="boardWrap"></div>
+  </section>
+
+  <section id="v-admin" hidden>
+    <div id="adminLogin" class="card entry">
+      <h2>교사 관리</h2>
+      <p class="mute">관리자로 등록한 구글 계정으로 로그인하세요.</p>
+      <p class="small" id="demoAdmin" hidden>미리보기 모드에서는 버튼을 누르면 바로 교사 화면으로 들어가요.</p>
+      <button type="button" class="gbtn" id="gLogin"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>구글 계정으로 로그인</button>
+      <div id="aMsg" class="err small" style="min-height:22px;margin-top:8px"></div>
+    </div>
+    <div id="adminBody" hidden>
+      <div class="row" style="margin-bottom:12px"><span class="mute small" id="aWho"></span><button type="button" class="ghost" id="gLogout" style="margin-left:auto">로그아웃</button></div>
+      <div class="adminGrid">
+        <div class="card">
+          <h3>엑셀로 내려받기</h3>
+          <div class="stats" id="stats"></div>
+          <label class="chk"><input type="checkbox" id="xHidden"> 숨긴 게시물도 포함</label>
+          <p class="mute small">시트 구성: 전체 피드백 · 발표자별 요약 · 발표자마다 한 장씩</p>
+          <button class="btn" id="xBtn" type="button">엑셀 파일 다운로드 (.xlsx)</button>
+          <div id="xMsg" class="small" style="min-height:22px;margin-top:8px"></div>
+        </div>
+        <form class="card" id="cfgForm">
+          <h3>운영 설정</h3>
+          <label class="field"><span>학급 목록 <small class="mute">(쉼표로 구분)</small></span><input id="cfgClasses" autocomplete="off"></label>
+          <label class="field"><span>발표자 명단 <small class="mute">(선택 · 쉼표로 구분, 보드 순서·자동완성에 쓰여요)</small></span><textarea id="cfgPres" rows="2"></textarea></label>
+          <label class="chk"><input type="checkbox" id="cfgNames"> 보드에 작성자 이름 보이기</label>
+          <label class="chk"><input type="checkbox" id="cfgOpen"> 피드백 작성 받기</label>
+          <div class="row" style="margin-top:14px"><button class="btn" id="cfgBtn">설정 저장</button><span id="cfgMsg" class="small"></span></div>
+        </form>
+      </div>
+      <div class="card posts">
+        <div class="row"><h3>게시물 관리</h3><span class="live" style="margin-left:auto">실시간</span></div>
+        <p class="mute small">빨간 줄은 부적절한 표현이 의심되는 글이에요. 숨긴 글은 학생 보드에서 바로 사라집니다.</p>
+        <div class="filters">
+          <select id="fPres" aria-label="발표자"></select>
+          <select id="fCls" aria-label="작성자 학급"></select>
+          <select id="fState" aria-label="상태"><option value="">상태 전체</option><option value="shown">게시 중</option><option value="hidden">숨김</option><option value="flag">부적절 의심</option></select>
+          <input id="fQ" placeholder="이름·내용 검색" autocomplete="off">
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th>작성</th><th>작성자</th><th>발표자</th><th>유형</th><th>내용</th><th>상태</th><th>관리</th></tr></thead>
+          <tbody id="adminRows"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="editDlg">
+  <form id="editForm">
+    <h3>피드백 수정</h3>
+    <label class="field"><span>발표자 이름</span><input id="ePres" list="presList" maxlength="20" autocomplete="off"></label>
+    <div class="field"><span>유형</span>
+      <div class="types">
+        <label class="t-good"><input type="radio" name="etyp" value="good" id="ety-good">좋은 점<span class="ico" data-ch="inti" aria-hidden="true"></span></label>
+        <label class="t-q"><input type="radio" name="etyp" value="q" id="ety-q">궁금한 점<span class="ico" data-ch="limi" aria-hidden="true"></span></label>
+        <label class="t-sug"><input type="radio" name="etyp" value="sug" id="ety-sug">제안하고 싶은 점<span class="ico" data-ch="midi" aria-hidden="true"></span></label>
+      </div>
+    </div>
+    <label class="field"><span>내용</span><textarea id="eText" rows="4" maxlength="300"></textarea></label>
+    <div id="eMsg" class="err small" style="min-height:20px;margin-top:6px"></div>
+    <div class="dlgActs"><button type="button" class="ghost" id="eCancel">취소</button><button class="btn" id="eSave">저장</button></div>
+  </form>
+</dialog>
+<dialog id="askDlg">
+  <h3 id="askTitle">확인</h3>
+  <p id="askMsg"></p>
+  <div class="dlgActs"><button type="button" class="ghost" id="askNo">취소</button><button type="button" class="danger" id="askYes">확인</button></div>
+</dialog>
+<div id="toast" hidden></div>
+
+<script type="module">
+/* 캐릭터 SVG (리미·미디·인티·모아) */
+const CH=(()=>{
+  const K='#1f1f24',W='#fff';
+  const st=`stroke="${K}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"`;
+  const shadow=`<ellipse cx="60" cy="131" rx="30" ry="4" fill="${K}" opacity=".12"/>`;
+  const legs=(a,b)=>`<path d="M${a} 112 L${a-4} 127 h-5 M${b} 112 L${b+4} 127 h5" fill="none" ${st}/>`;
+  const star=(cx,cy,r,fill)=>{let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;p+=`${(cx+rr*Math.cos(a)).toFixed(1)},${(cy+rr*Math.sin(a)).toFixed(1)} `}return`<polygon points="${p}" fill="${fill}" ${st}/>`};
+  const svg=(body,label)=>`<svg viewBox="0 0 120 136" role="img" aria-label="${label}">${shadow}${body}</svg>`;
+  const txt=(x,y,t,s=13)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Do Hyeon,sans-serif" font-size="${s}" fill="${K}">${t}</text>`;
+  return{
+    limi:()=>svg(`${legs(52,70)}
+      <path d="M37 34 C35 9 81 5 85 32 C91 58 93 84 85 102 C78 119 44 119 37 101 C31 83 39 58 37 34Z" fill="#5c9de8" ${st}/>
+      <circle cx="54" cy="36" r="8" fill="${W}" ${st}/><circle cx="71" cy="34" r="8" fill="${W}" ${st}/>
+      <circle cx="55" cy="38" r="3.6" fill="${K}"/><circle cx="72" cy="36" r="3.6" fill="${K}"/>
+      <path d="M56 53 Q63 59 70 52" fill="none" ${st}/>
+      <path d="M85 66 q7 7 0 15" fill="none" ${st}/>
+      <path d="M88 44 L103 36" fill="none" ${st} stroke-dasharray="2 6"/><circle cx="108" cy="33" r="5.5" fill="#5c9de8" ${st}/>
+      <g transform="rotate(-8 38 78)"><rect x="17" y="63" width="44" height="30" rx="5" fill="${W}" ${st}/>${txt(39,84,'lim',14)}</g>`,'리미'),
+    midi:()=>svg(`${legs(50,70)}
+      <path d="M43 50 L38 30 M79 50 L84 30" fill="none" ${st}/>
+      <g transform="rotate(4 60 22)"><rect x="33" y="8" width="54" height="27" rx="6" fill="${W}" ${st}/>${txt(60,27,'d/dx',15)}</g>
+      <circle cx="60" cy="80" r="33" fill="#e3655b" ${st}/>
+      <circle cx="50" cy="72" r="8" fill="${W}" ${st}/><circle cx="68" cy="70" r="8" fill="${W}" ${st}/>
+      <circle cx="51" cy="68" r="3.6" fill="${K}"/><circle cx="69" cy="66" r="3.6" fill="${K}"/>
+      <ellipse cx="58" cy="90" rx="3" ry="4" fill="${K}"/>
+      <path d="M18 110 L106 60" fill="none" ${st} stroke-dasharray="7 6"/>`,'미디'),
+    inti:()=>svg(`${legs(50,70)}
+      <path d="M14 20h9M18.5 15.5v9 M98 24h9M102.5 19.5v9" fill="none" ${st}/>
+      <path d="M30 32 C40 22 52 36 60 36 C68 36 80 22 90 32 C99 41 86 54 86 64 C86 75 99 88 90 97 C80 106 68 95 60 95 C52 95 40 106 30 97 C21 88 34 75 34 64 C34 54 21 41 30 32Z" fill="#f2d15c" ${st}/>
+      <path d="M45 50 L53 55 L45 60 M75 50 L67 55 L75 60" fill="none" ${st}/>
+      <path d="M52 67 Q60 73 68 67" fill="none" ${st}/>
+      <g transform="rotate(6 60 88)"><rect x="44" y="73" width="32" height="30" rx="6" fill="${W}" ${st}/>${txt(60,96,'&#8747;',20)}</g>`,'인티'),
+    moa:(n)=>svg(`${legs(50,70)}
+      <path d="M60 14 C77 14 85 40 89 62 C95 92 85 117 60 117 C35 117 25 92 31 62 C35 40 43 14 60 14Z" fill="#5fa557" ${st}/>
+      <path d="M51 42 v6 M69 42 v6" fill="none" ${st}/>
+      <path d="M52 56 Q60 62 68 56" fill="none" ${st}/>
+      ${star(46,72,11,'#f2d15c')}${star(75,70,11,'#e3655b')}
+      <path d="M24 78 L96 78 L90 110 L30 110Z" fill="${W}" ${st}/>
+      <path d="M34 90 H86 M36 100 H84" fill="none" ${st}/>
+      ${n==null?'':`<circle cx="101" cy="24" r="13" fill="${W}" ${st}/>${txt(101,30,n,16)}`}`,'모아'),
+  };
+})();
+const CHT={good:'inti',q:'limi',sug:'midi'};
+document.querySelectorAll('[data-ch]').forEach(e=>e.innerHTML=CH[e.dataset.ch]());
+/* ============================================================
+   ① Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹) 에서 복사한 값을 붙여넣으세요.
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "여기에_붙여넣기",
+  authDomain: "여기에_붙여넣기.firebaseapp.com",
+  projectId: "여기에_붙여넣기",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+/* ============================================================ */
+
+/* 설정값이 없거나 파일을 직접 열면(file://) 이 기기 안에서만 저장되는 "미리보기 모드"로 동작합니다. */
+const LIVE=/^https?:$/.test(location.protocol)&&!firebaseConfig.apiKey.startsWith('여기에');
+const V='https://www.gstatic.com/firebasejs/10.14.1/';
+const F=LIVE?{...await import(V+'firebase-app.js'),...await import(V+'firebase-auth.js'),...await import(V+'firebase-firestore.js')}:demoShim();
+const { initializeApp, getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut,
+        getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, setDoc, onSnapshot, query, where, orderBy, serverTimestamp, getCountFromServer } = F;
+
+function demoShim(){
+  const K='calcfb.demo';
+  let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+  S=S||{feedback:{},presenters:{},config:{}};
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+  const TS=n=>({toMillis:()=>n});
+  const out=o=>{const r={};for(const[k,v]of Object.entries(o))r[k]=v&&typeof v==='object'&&'_ms'in v?TS(v._ms):v;return r};
+  const inp=o=>{const r={},now=Date.now();for(const[k,v]of Object.entries(o))r[k]=v&&v.__ts?{_ms:now}:v;return r};
+  const subs=new Set();
+  const fireAll=()=>queueMicrotask(()=>subs.forEach(x=>x.fire()));
+  const emit=()=>{save();fireAll()};
+  addEventListener('storage',e=>{if(e.key===K){try{S=JSON.parse(e.newValue)||S}catch(err){}fireAll()}});
+  const col=n=>(S[n]??={});
+  const run=q=>{
+    let xs=Object.entries(col(q.col)).filter(([,d])=>q.filters.every(f=>d[f.f]===f.v)).map(([id,d])=>({id,d}));
+    if(q.order){const{f,dir}=q.order;xs.sort((a,b)=>((a.d[f]?._ms??0)-(b.d[f]?._ms??0))*(dir==='desc'?-1:1))}
+    return xs;
+  };
+  let su=null;try{su=localStorage.getItem('calcfb.demoUid')}catch(e){}
+  if(!su){su='demo-'+Math.random().toString(36).slice(2,9);try{localStorage.setItem('calcfb.demoUid',su)}catch(e){}}
+  const tell=a=>a.cbs.forEach(cb=>cb(a.user));
+  return{
+    initializeApp:(c,name)=>({name:name||'main'}),
+    getAuth:app=>({app,user:null,cbs:[]}),
+    onAuthStateChanged:(a,cb)=>{a.cbs.push(cb);queueMicrotask(()=>cb(a.user));return()=>{}},
+    signInAnonymously:async a=>{a.user={uid:su,isAnonymous:true};tell(a)},
+    GoogleAuthProvider:function(){},
+    signInWithPopup:async a=>{a.user={uid:'demo-teacher',isAnonymous:false,email:'미리보기 교사'};tell(a)},
+    signOut:async a=>{a.user=null;tell(a)},
+    getFirestore:()=>({}),
+    collection:(db,n)=>({col:n,filters:[],order:null}),
+    doc:(db,c,id)=>({col:c,id}),
+    query:(c,...cs)=>({col:c.col,filters:cs.filter(x=>x.w),order:cs.find(x=>x.o)?.o||null}),
+    where:(f,op,v)=>({w:1,f,v}),
+    orderBy:(f,dir)=>({o:{f,dir}}),
+    serverTimestamp:()=>({__ts:1}),
+    addDoc:async(c,data)=>{const id='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);col(c.col)[id]=inp(data);emit();return{id}},
+    setDoc:async(r,data)=>{col(r.col)[r.id]=inp(data);emit()},
+    updateDoc:async(r,data)=>{const d=col(r.col)[r.id];if(!d)throw{code:'not-found'};Object.assign(d,inp(data));emit()},
+    deleteDoc:async r=>{delete col(r.col)[r.id];emit()},
+    onSnapshot:(r,cb)=>{
+      const x={fire:()=>{
+        if('id'in r){const d=col(r.col)[r.id];cb({exists:()=>!!d,data:()=>d?out(d):undefined})}
+        else cb({docs:run(r).map(({id,d})=>({id,data:()=>out(d)}))});
+      }};
+      subs.add(x);queueMicrotask(x.fire);return()=>subs.delete(x);
+    },
+    getCountFromServer:async q=>({data:()=>({count:run(q).length})}),
+  };
+}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPES={good:'좋은 점',q:'궁금한 점',sug:'제안하고 싶은 점'};
+const DEF={classes:['1반','2반','3반','4반','5반'],presenters:[],showNames:true,open:true};
+const BAD=['씨발','시발','씨바','씨빨','ㅅㅂ','ㅆㅂ','ㅂㅅ','ㅄ','병신','븅신','빙신','개새','개색','개세','새끼','섀끼','좆','존나','졸라','ㅈㄴ','지랄','ㅈㄹ','미친','ㅁㅊ','닥쳐','꺼져','엿먹','등신','찐따','쓰레기','fuck','shit','bitch','tlqkf','sibal'];
+const isBad=t=>{const n=String(t).toLowerCase().replace(/[\s\d.,!?~^*_\-+=()'"`;:/\\|@#$%&]/g,'');return BAD.some(w=>n.includes(w))};
+const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
+const pkeyOf=s=>norm(s).replace(/\s/g,'').replace(/[\/.#$\[\]]/g,'').slice(0,40);
+const pad=n=>String(n).padStart(2,'0');
+const ms=t=>t?.toMillis?.()??0;
+const fmt=t=>{const v=typeof t==='number'?t:ms(t);if(!v)return'방금';const d=new Date(v);return`${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fmtFull=t=>{const v=ms(t);if(!v)return'';const d=new Date(v);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const status=m=>{const s=$('#status');s.textContent=m||'';s.hidden=!m};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)};
+const ask=(title,msg)=>new Promise(r=>{const d=$('#askDlg');$('#askTitle').textContent=title;$('#askMsg').textContent=msg;d.showModal();const done=v=>{d.close();$('#askYes').onclick=$('#askNo').onclick=null;r(v)};$('#askYes').onclick=()=>done(true);$('#askNo').onclick=()=>done(false)});
+const errText=e=>{const c=e?.code||'';return c.includes('permission-denied')?'저장할 수 없어요. 피드백 작성이 닫혔는지 확인해 주세요.':c.includes('resource-exhausted')?'오늘 사용량이 많아 잠시 저장이 어려워요. 선생님께 알려 주세요.':c.includes('unavailable')?'인터넷 연결을 확인해 주세요.':'저장하지 못했어요. 다시 시도해 주세요.'};
+
+const DEMO_MSG=location.protocol==='file:'
+  ?'미리보기 모드: 파일을 직접 열어서 이 컴퓨터에만 저장돼요. 실제 수업에서는 웹에 올린 https 주소로 열어 주세요.'
+  :'미리보기 모드: Firebase 설정값이 없어 이 기기에만 저장돼요. index.html 위쪽 firebaseConfig를 채워 주세요.';
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const FB=collection(db,'feedback');
+/* 교사 로그인은 별도 인스턴스로: 학생 화면의 익명 접속(내 글 수정 권한)을 건드리지 않아요 */
+const aApp=initializeApp(firebaseConfig,'admin');
+const aAuth=getAuth(aApp);
+const aDb=getFirestore(aApp);
+let aUser=null;
+
+let uid=null,authUser=null,isAdmin=false;
+let cfg={...DEF},presDocs=[],mine=[],tab='write',board=null,boardItems=[],seen=new Set(),counts={},editing=null,aList=[];
+let me=store.get('calcfb.me');
+let unMine=null,unBoard=null,unAdmin=null,unPres=null;
+
+/* ---------- 탭 ---------- */
+document.querySelectorAll('nav [data-tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;render();if(tab==='boards')refreshCounts()}));
+
+/* ---------- 설정 & 발표자 목록 (실시간) ---------- */
+onSnapshot(doc(db,'config','main'),s=>{const d=s.exists()?s.data():{};cfg={...DEF,...d,classes:d.classes?.length?d.classes:DEF.classes,presenters:d.presenters||[]};render();fillCfgForm()},()=>{});
+
+/* ---------- 로그인 ---------- */
+onAuthStateChanged(auth,u=>{
+  authUser=u;uid=u?.uid||null;
+  if(!u){signInAnonymously(auth).catch(()=>status('접속하지 못했어요. 새로고침해 주세요.'));return}
+  status(LIVE?'':DEMO_MSG);
+  unPres?.();unPres=onSnapshot(collection(db,'presenters'),s=>{presDocs=s.docs.map(d=>({k:d.id,name:d.data().name}));render();if(tab==='boards')refreshCounts()},()=>{});
+  subscribeMine();
+  if(board)openBoard(board);
+});
+onAuthStateChanged(aAuth,u=>{aUser=u;if(u&&!u.isAnonymous)startAdmin();else stopAdmin()});
+
+/* ---------- 입장 ---------- */
+function fillClasses(){
+  const sel=$('#cls'),cur=sel.value||me?.cls||'';
+  sel.innerHTML='<option value="">학급 선택</option>'+cfg.classes.map(c=>`<option${c===cur?' selected':''}>${esc(c)}</option>`).join('');
+}
+$('#entryForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const cls=$('#cls').value,name=norm($('#nm').value),m=$('#entryMsg');
+  if(!cls)return m.textContent='학급을 골라 주세요.';
+  if(name.length<2)return m.textContent='이름을 2글자 이상 적어 주세요.';
+  me={cls,name};store.set('calcfb.me',me);m.textContent='';render();
+});
+$('#changeMe').addEventListener('click',()=>{if(me)$('#nm').value=me.name;me=null;store.set('calcfb.me',null);tab='write';render()});
+
+/* ---------- 쓰기 ---------- */
+$('#fbText').addEventListener('input',()=>$('#cnt').textContent=`${$('#fbText').value.length} / 300`);
+$('#fbForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const msg=$('#formMsg');msg.className='';
+  const fail=m=>{msg.className='err';msg.textContent=m};
+  if(!uid)return fail('아직 접속 중이에요. 잠시 후 다시 눌러 주세요.');
+  if(cfg.open===false)return fail('지금은 피드백 작성 시간이 아니에요.');
+  const presenter=norm($('#presenter').value),type=document.querySelector('input[name=typ]:checked')?.value,text=$('#fbText').value.trim(),pkey=pkeyOf(presenter);
+  if(!presenter||!pkey)return fail('발표자 이름을 적어 주세요.');
+  if(!type)return fail('좋은 점 / 궁금한 점 / 제안하고 싶은 점 중 하나를 골라 주세요.');
+  if(text.length<5)return fail('피드백을 5글자 이상 적어 주세요.');
+  const btn=$('#postBtn');btn.disabled=true;
+  try{
+    if(!presDocs.some(p=>p.k===pkey))await setDoc(doc(db,'presenters',pkey),{name:presenter,createdAt:serverTimestamp()}).catch(()=>{});
+    await addDoc(FB,{uid,cls:me.cls,name:me.name,presenter,pkey,type,text,hidden:false,createdAt:serverTimestamp(),updatedAt:null});
+    $('#fbText').value='';$('#cnt').textContent='0 / 300';
+    document.querySelectorAll('input[name=typ]').forEach(r=>r.checked=false);
+    msg.className='ok';msg.textContent=`${presenter} 님에게 피드백을 게시했어요.`;
+    counts[pkey]=(counts[pkey]||0)+1;
+  }catch(err){fail(errText(err))}
+  btn.disabled=false;
+});
+function subscribeMine(){
+  unMine?.();if(!uid)return;
+  unMine=onSnapshot(query(FB,where('uid','==',uid)),s=>{
+    mine=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));renderMine();
+  },()=>{$('#mineList').innerHTML='<div class="card empty">내 피드백을 불러오지 못했어요.</div>'});
+}
+function renderMine(){
+  const xs=mine.slice().sort((a,b)=>ms(b.createdAt)-ms(a.createdAt));
+  $('#mineList').innerHTML=xs.length?xs.map(x=>`
+    <div class="item ${esc(x.type)}">
+      <div class="meta"><span class="tag">${esc(x.presenter)}</span><span>${esc(TYPES[x.type]||'')}</span><span>${fmt(x.createdAt)}${x.updatedAt?' · 수정됨':''}</span>${x.hidden?'<span class="flag">선생님이 숨김 처리함</span>':''}</div>
+      <div class="txt">${esc(x.text)}</div>
+      <div class="acts"><button type="button" class="ghost" data-medit="${esc(x.id)}">수정</button><button type="button" class="ghost" data-mdel="${esc(x.id)}">삭제</button></div>
+    </div>`).join(''):'<div class="card empty">아직 작성한 피드백이 없어요. 발표를 들으며 첫 피드백을 남겨 보세요. 모아가 차곡차곡 모아 둘게요.</div>';
+  $('#moaIco').innerHTML=CH.moa(mine.length);
+}
+
+/* ---------- 수정/삭제/숨김 ---------- */
+function openEdit(it,who){
+  editing={...it,who};$('#ePres').value=it.presenter;$('#eText').value=it.text;$('#eMsg').textContent='';
+  const r=$('#ety-'+it.type);if(r)r.checked=true;$('#editDlg').showModal();
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-medit],button[data-mdel],button[data-aedit],button[data-ahide],button[data-adel]');if(!b)return;
+  const d=b.dataset;
+  if(d.medit){const it=mine.find(x=>x.id===d.medit);if(it)openEdit(it,'me');return}
+  if(d.aedit){const it=aList.find(x=>x.id===d.aedit);if(it)openEdit(it,'admin');return}
+  if(d.mdel||d.adel){
+    const id=d.mdel||d.adel,it=(d.mdel?mine:aList).find(x=>x.id===id);if(!it)return;
+    if(!await ask('피드백 삭제',`「${it.text.slice(0,40)}${it.text.length>40?'…':''}」 피드백을 삭제할까요? 되돌릴 수 없어요.`))return;
+    try{await deleteDoc(doc(d.mdel?db:aDb,'feedback',id));toast('삭제했어요.')}catch(err){toast(errText(err))}
+    return;
+  }
+  if(d.ahide){
+    const it=aList.find(x=>x.id===d.ahide);if(!it)return;
+    try{await updateDoc(doc(aDb,'feedback',it.id),{hidden:!it.hidden});toast(it.hidden?'다시 게시했어요.':'숨김 처리했어요.')}catch(err){toast(errText(err))}
+  }
+});
+$('#eCancel').addEventListener('click',()=>$('#editDlg').close());
+$('#editForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const it=editing;if(!it)return;
+  const presenter=norm($('#ePres').value),type=document.querySelector('input[name=etyp]:checked')?.value,text=$('#eText').value.trim(),pkey=pkeyOf(presenter),m=$('#eMsg');
+  if(!pkey||!type||text.length<5)return m.textContent='발표자, 유형, 내용(5글자 이상)을 모두 채워 주세요.';
+  $('#eSave').disabled=true;
+  try{
+    const D=it.who==='admin'?aDb:db;
+    if(!presDocs.some(p=>p.k===pkey))await setDoc(doc(D,'presenters',pkey),{name:presenter,createdAt:serverTimestamp()}).catch(()=>{});
+    await updateDoc(doc(D,'feedback',it.id),{presenter,pkey,type,text,updatedAt:serverTimestamp()});
+    $('#editDlg').close();toast('수정했어요.');
+  }catch(err){m.textContent=errText(err)}
+  $('#eSave').disabled=false;
+});
+
+/* ---------- 보드 (선택한 발표자만 실시간 구독 → 읽기 사용량 절약) ---------- */
+function presenterList(){
+  const map=new Map();
+  cfg.presenters.forEach(p=>{const k=pkeyOf(p);if(k&&!map.has(k))map.set(k,norm(p))});
+  presDocs.forEach(p=>{if(!map.has(p.k))map.set(p.k,p.name)});
+  const order=cfg.presenters.map(pkeyOf);
+  return[...map.entries()].map(([k,name])=>({k,name,n:counts[k]})).sort((a,b)=>{const ia=order.indexOf(a.k),ib=order.indexOf(b.k);if(ia>-1||ib>-1)return(ia<0?1e9:ia)-(ib<0?1e9:ib);return a.name.localeCompare(b.name,'ko')});
+}
+let countAt=0;
+async function refreshCounts(){
+  if(!uid||Date.now()-countAt<15000)return;countAt=Date.now();
+  await Promise.all(presenterList().map(async p=>{
+    try{const r=await getCountFromServer(query(FB,where('pkey','==',p.k),where('hidden','==',false)));counts[p.k]=r.data().count}catch(e){}
+  }));
+  renderBoards();
+}
+function openBoard(k){
+  unBoard?.();unBoard=null;board=k;boardItems=[];seen=new Set();
+  if(!k||!uid){renderBoards();return}
+  let first=true;
+  unBoard=onSnapshot(query(FB,where('pkey','==',k),where('hidden','==',false)),s=>{
+    boardItems=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));
+    counts[k]=boardItems.length;
+    const fresh=first?new Set():new Set(boardItems.filter(x=>!seen.has(x.id)).map(x=>x.id));
+    boardItems.forEach(x=>seen.add(x.id));first=false;
+    renderBoards(fresh);
+  },()=>{$('#boardWrap').innerHTML='<p class="err">보드를 불러오지 못했어요.</p>'});
+  renderBoards();
+}
+function renderBoards(fresh=new Set()){
+  const list=presenterList();
+  $('#presChips').innerHTML=list.length?list.map(p=>`<button type="button" class="chip" data-board="${esc(p.k)}" aria-pressed="${p.k===board}">${esc(p.name)}<b>${p.n??'·'}</b></button>`).join(''):`<div class="card empty moaEmpty"><span class="ico" aria-hidden="true">${CH.moa(0)}</span>아직 피드백이 없어요. 첫 피드백이 올라오면 여기에 발표자가 나타나요.</div>`;
+  const cur=list.find(p=>p.k===board);
+  if(!cur){$('#boardWrap').innerHTML=list.length?'<p class="mute" style="margin-top:22px">위에서 발표자를 선택하세요.</p>':'';return}
+  const items=boardItems.slice().sort((a,b)=>ms(a.createdAt)-ms(b.createdAt));
+  const by=x=>cfg.showNames?`${esc(x.cls)} ${esc(x.name)}`:'익명';
+  $('#boardWrap').innerHTML=`
+    <div class="boardHead"><h2>${esc(cur.name)}의 탐구 발표</h2><span class="mute">피드백 ${items.length}개</span></div>
+    <div class="board">${Object.entries(TYPES).map(([t,label])=>{const xs=items.filter(x=>x.type===t);return`
+      <div class="col"><div class="colHead t-${t}"><span class="lbl"><span class="ico" aria-hidden="true">${CH[CHT[t]]()}</span>${label}</span><span>${xs.length}</span></div>
+      <div class="list">${xs.length?xs.map(x=>`<div class="note t-${t}${fresh.has(x.id)?' new':''}"><div class="txt">${esc(x.text)}</div><div class="by">${by(x)} · ${fmt(x.createdAt)}</div></div>`).join(''):'<div class="empty">아직 없어요.</div>'}</div></div>`}).join('')}
+    </div>`;
+}
+$('#presChips').addEventListener('click',e=>{const b=e.target.closest('[data-board]');if(!b)return;openBoard(b.dataset.board===board?null:b.dataset.board)});
+$('#fsBtn').addEventListener('click',()=>{const v=$('#v-boards');document.fullscreenElement?document.exitFullscreen():v.requestFullscreen?.().catch(()=>{})});
+
+/* ---------- 교사 관리 ---------- */
+$('#gLogin').addEventListener('click',async()=>{
+  $('#aMsg').textContent='';
+  try{await signInWithPopup(aAuth,new GoogleAuthProvider())}
+  catch(err){$('#aMsg').textContent=/unauthorized-domain/.test(err?.code)?'이 주소가 Firebase 승인된 도메인에 없어요. 설정 안내 6단계를 확인하세요.':'로그인하지 못했어요. 팝업 차단을 풀고 다시 시도해 주세요.'}
+});
+$('#gLogout').addEventListener('click',()=>signOut(aAuth));
+function startAdmin(){
+  unAdmin?.();
+  unAdmin=onSnapshot(query(collection(aDb,'feedback'),orderBy('createdAt','desc')),s=>{
+    isAdmin=true;
+    aList=s.docs.map(d=>{const x={id:d.id,...d.data({serverTimestamps:'estimate'})};x.flag=isBad(x.text)||isBad(x.presenter);return x});
+    $('#aWho').textContent=`${aUser?.email||''} 계정으로 관리 중`;render();
+  },()=>{isAdmin=false;$('#aMsg').textContent=`${aUser?.email||'이 계정'}은 관리자로 등록되지 않았어요.`;signOut(aAuth)});
+}
+function stopAdmin(){unAdmin?.();unAdmin=null;isAdmin=false;aList=[];render()}
+function fillCfgForm(){
+  if(document.activeElement?.closest('#cfgForm'))return;
+  $('#cfgClasses').value=cfg.classes.join(', ');$('#cfgPres').value=cfg.presenters.join(', ');
+  $('#cfgNames').checked=cfg.showNames!==false;$('#cfgOpen').checked=cfg.open!==false;
+}
+$('#cfgForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const split=v=>[...new Set(v.split(/[,\n]/).map(norm).filter(Boolean))];
+  const next={classes:split($('#cfgClasses').value),presenters:split($('#cfgPres').value),showNames:$('#cfgNames').checked,open:$('#cfgOpen').checked};
+  const m=$('#cfgMsg');
+  if(!next.classes.length){m.className='small err';return m.textContent='학급을 하나 이상 적어 주세요.'}
+  $('#cfgBtn').disabled=true;
+  try{await setDoc(doc(aDb,'config','main'),next);m.className='small ok';m.textContent='저장했어요. 학생 화면에 바로 반영돼요.';document.activeElement?.blur()}
+  catch(err){m.className='small err';m.textContent=errText(err)}
+  $('#cfgBtn').disabled=false;
+});
+function adminRows(){
+  const p=$('#fPres').value,c=$('#fCls').value,s=$('#fState').value,q=pkeyOf($('#fQ').value).toLowerCase();
+  return aList.filter(x=>(!p||x.pkey===p)&&(!c||x.cls===c)&&(!s||(s==='shown'&&!x.hidden)||(s==='hidden'&&x.hidden)||(s==='flag'&&x.flag))&&(!q||pkeyOf(x.name+x.text+x.presenter).toLowerCase().includes(q)));
+}
+function renderAdmin(){
+  const keep=(sel,html)=>{const v=sel.value;sel.innerHTML=html;sel.value=[...sel.options].some(o=>o.value===v)?v:''};
+  const byP={};aList.forEach(x=>{(byP[x.pkey]??={name:x.presenter,n:0}).n++});
+  keep($('#fPres'),'<option value="">발표자 전체</option>'+Object.entries(byP).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko')).map(([k,v])=>`<option value="${esc(k)}">${esc(v.name)} (${v.n})</option>`).join(''));
+  keep($('#fCls'),'<option value="">작성자 학급 전체</option>'+[...new Set(aList.map(x=>x.cls))].filter(Boolean).sort().map(c=>`<option>${esc(c)}</option>`).join(''));
+  $('#stats').innerHTML=[['전체 피드백',aList.length],['발표자',Object.keys(byP).length],['숨김',aList.filter(x=>x.hidden).length],['부적절 의심',aList.filter(x=>x.flag).length]].map(([l,n])=>`<div><strong>${n}</strong>${l}</div>`).join('');
+  const rows=adminRows(),L=['작성','작성자','발표자','유형','내용','상태','관리'];
+  const td=(i,html,cls='')=>`<td data-l="${L[i]}"${cls?` class="${cls}"`:''}>${html}</td>`;
+  $('#adminRows').innerHTML=rows.length?rows.map(x=>`
+    <tr class="${x.hidden?'isHidden':''} ${x.flag?'isFlag':''}">
+      ${td(0,fmt(x.createdAt))}${td(1,`${esc(x.cls)} ${esc(x.name)}`)}${td(2,esc(x.presenter))}${td(3,esc(TYPES[x.type]||''))}
+      ${td(4,esc(x.text),'txt')}${td(5,`${x.hidden?'숨김':'게시'}${x.flag?' <span class="flag">의심</span>':''}${x.updatedAt?' · 수정됨':''}`)}
+      ${td(6,`<button type="button" class="ghost" data-aedit="${esc(x.id)}">수정</button><button type="button" class="ghost" data-ahide="${esc(x.id)}">${x.hidden?'다시 게시':'숨기기'}</button><button type="button" class="danger" data-adel="${esc(x.id)}">삭제</button>`,'acts')}
+    </tr>`).join(''):'<tr><td colspan="7" class="mute">조건에 맞는 게시물이 없어요.</td></tr>';
+}
+['#fPres','#fCls','#fState','#fQ'].forEach(s=>$(s).addEventListener('input',renderAdmin));
+
+let xlsxP=null;
+const loadXLSX=()=>xlsxP??=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>res(window.XLSX);s.onerror=()=>{xlsxP=null;rej(new Error('load'))};document.head.appendChild(s)});
+$('#xBtn').addEventListener('click',async()=>{
+  const m=$('#xMsg');m.className='small';m.textContent='파일을 만드는 중…';
+  try{
+    const X=await loadXLSX();
+    const inc=$('#xHidden').checked,rows=aList.filter(x=>inc||!x.hidden).sort((a,b)=>ms(a.createdAt)-ms(b.createdAt));
+    const head=['번호','작성일시','작성자 학급','작성자 이름','발표자','유형','피드백 내용','수정일시','상태'];
+    const line=(x,i)=>[i+1,fmtFull(x.createdAt),x.cls,x.name,x.presenter,TYPES[x.type]||'',x.text,fmtFull(x.updatedAt),x.hidden?'숨김':'게시'];
+    const widths=[{wch:6},{wch:17},{wch:10},{wch:10},{wch:12},{wch:14},{wch:60},{wch:17},{wch:6}];
+    const wb=X.utils.book_new();
+    const ws=X.utils.aoa_to_sheet([head,...rows.map(line)]);ws['!cols']=widths;X.utils.book_append_sheet(wb,ws,'전체 피드백');
+    const groups={};rows.forEach(x=>(groups[x.pkey]??={name:x.presenter,xs:[]}).xs.push(x));
+    const gs=Object.values(groups).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+    const ws2=X.utils.aoa_to_sheet([['발표자','좋은 점','궁금한 점','제안하고 싶은 점','합계'],...gs.map(g=>[g.name,...Object.keys(TYPES).map(t=>g.xs.filter(x=>x.type===t).length),g.xs.length])]);
+    ws2['!cols']=[{wch:14},{wch:9},{wch:10},{wch:16},{wch:7}];X.utils.book_append_sheet(wb,ws2,'발표자별 요약');
+    const used=new Set(['전체 피드백','발표자별 요약']);
+    gs.forEach(g=>{let nm=g.name.replace(/[\[\]:*?\/\\]/g,'').slice(0,28)||'발표자',base=nm,i=2;while(used.has(nm))nm=base.slice(0,25)+'_'+i++;used.add(nm);
+      const w=X.utils.aoa_to_sheet([head,...g.xs.map(line)]);w['!cols']=widths;X.utils.book_append_sheet(wb,w,nm)});
+    const d=new Date();
+    X.writeFile(wb,`미적분1 심화탐구발표 피드백 ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.xlsx`);
+    m.className='small ok';m.textContent=`${rows.length}개 피드백을 내려받았어요.`;
+  }catch(err){m.className='small err';m.textContent='파일을 만들지 못했어요. 다시 시도해 주세요.'}
+});
+
+/* ---------- 화면 ---------- */
+/* 교사 관리 탭은 주소 끝에 #admin 을 붙여 열었을 때(또는 교사가 로그인한 동안)만 보여요 */
+const adminUrl=()=>location.hash==='#admin';
+if(adminUrl())tab='admin';
+addEventListener('hashchange',()=>{if(adminUrl())tab='admin';render()});
+function render(){
+  const showAdmin=adminUrl()||isAdmin;
+  $('#tabAdmin').hidden=!showAdmin;
+  if(tab==='admin'&&!showAdmin)tab='write';
+  document.querySelectorAll('nav [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+  $('#v-write').hidden=tab!=='write';$('#v-boards').hidden=tab!=='boards';$('#v-admin').hidden=tab!=='admin';
+  $('#who').hidden=!me;if(me)$('#whoName').textContent=`${me.cls} ${me.name}`;
+  $('#entry').hidden=!!me;$('#writer').hidden=!me;
+  if(!me)fillClasses();
+  $('#presList').innerHTML=presenterList().map(p=>`<option value="${esc(p.name)}">`).join('');
+  if(tab==='boards')renderBoards();
+  $('#adminLogin').hidden=isAdmin;$('#adminBody').hidden=!isAdmin;
+  if(tab==='admin'&&isAdmin){renderAdmin();loadXLSX().catch(()=>{})}
+  $('#postBtn').disabled=cfg.open===false;
+  $('#mineHint').textContent=cfg.open===false?'지금은 피드백 작성이 닫혀 있어요. 보드는 계속 볼 수 있어요.':'게시한 피드백은 이 기기에서 언제든 수정하거나 지울 수 있어요.';
+}
+$('#demoAdmin').hidden=LIVE;
+if(!LIVE)status(DEMO_MSG);
+render();
+</script>
+</body>
+</html>
