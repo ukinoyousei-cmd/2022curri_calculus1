@@ -171,7 +171,7 @@ dialog h3{font-size:26px}
     <div id="writer" class="cols" hidden>
       <form id="fbForm" class="card">
         <h2 style="font-size:30px">피드백 남기기</h2>
-        <label class="field"><span>발표자 이름</span>
+        <label class="field"><span>발표자 이름 <small class="mute" id="presHint"></small></span>
           <input id="presenter" list="presList" maxlength="20" autocomplete="off" placeholder="발표한 친구 이름">
           <datalist id="presList"></datalist>
         </label>
@@ -201,7 +201,8 @@ dialog h3{font-size:26px}
 
   <section id="v-boards" hidden>
     <div class="row"><h2 style="font-size:30px">발표자를 눌러 보드를 열어요</h2><span class="live" style="margin-left:auto">실시간</span><button type="button" class="ghost" id="fsBtn">크게 보기</button></div>
-    <p class="mute small" style="margin:4px 0 14px">숫자는 모인 피드백 수예요. 보드를 열어 두면 새 피드백이 바로 나타납니다.</p>
+    <p class="mute small" style="margin:4px 0 14px">반을 고른 뒤 발표자를 누르세요. 숫자는 모인 피드백 수예요. 보드를 열어 두면 새 피드백이 바로 나타납니다.</p>
+    <div class="chips" id="clsChips" style="margin-bottom:12px"></div>
     <div class="chips" id="presChips"></div>
     <div id="boardWrap"></div>
   </section>
@@ -228,7 +229,6 @@ dialog h3{font-size:26px}
         <form class="card" id="cfgForm">
           <h3>운영 설정</h3>
           <label class="field"><span>학급 목록 <small class="mute">(쉼표로 구분)</small></span><input id="cfgClasses" autocomplete="off"></label>
-          <label class="field"><span>발표자 명단 <small class="mute">(선택 · 쉼표로 구분, 보드 순서·자동완성에 쓰여요)</small></span><textarea id="cfgPres" rows="2"></textarea></label>
           <label class="chk"><input type="checkbox" id="cfgNames"> 보드에 작성자 이름 보이기</label>
           <label class="chk"><input type="checkbox" id="cfgOpen"> 피드백 작성 받기</label>
           <div class="row" style="margin-top:14px"><button class="btn" id="cfgBtn">설정 저장</button><span id="cfgMsg" class="small"></span></div>
@@ -399,6 +399,7 @@ const BAD=['씨발','시발','씨바','씨빨','ㅅㅂ','ㅆㅂ','ㅂㅅ','ㅄ',
 const isBad=t=>{const n=String(t).toLowerCase().replace(/[\s\d.,!?~^*_\-+=()'"`;:/\\|@#$%&]/g,'');return BAD.some(w=>n.includes(w))};
 const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
 const pkeyOf=s=>norm(s).replace(/\s/g,'').replace(/[\/.#$\[\]]/g,'').slice(0,40);
+const keyFor=(cls,p)=>pkeyOf(cls).slice(0,15)+'~'+pkeyOf(p);   /* 반별 보드: "8반~김미적" */
 const pad=n=>String(n).padStart(2,'0');
 const ms=t=>t?.toMillis?.()??0;
 const fmt=t=>{const v=typeof t==='number'?t:ms(t);if(!v)return'방금';const d=new Date(v);return`${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
@@ -424,6 +425,7 @@ const aDb=getFirestore(aApp);
 let aUser=null;
 
 let uid=null,authUser=null,isAdmin=false;
+let boardCls=null,countAt={};
 let cfg={...DEF},presDocs=[],mine=[],tab='write',board=null,boardItems=[],seen=new Set(),counts={},editing=null,aList=[];
 let me=store.get('calcfb.me');
 let unMine=null,unBoard=null,unAdmin=null,unPres=null;
@@ -439,7 +441,7 @@ onAuthStateChanged(auth,u=>{
   authUser=u;uid=u?.uid||null;
   if(!u){signInAnonymously(auth).catch(()=>status('접속하지 못했어요. 새로고침해 주세요.'));return}
   status(LIVE?'':DEMO_MSG);
-  unPres?.();unPres=onSnapshot(collection(db,'presenters'),s=>{presDocs=s.docs.map(d=>({k:d.id,name:d.data().name}));render();if(tab==='boards')refreshCounts()},()=>{});
+  unPres?.();unPres=onSnapshot(collection(db,'presenters'),s=>{presDocs=s.docs.map(d=>({k:d.id,name:d.data().name,cls:d.data().cls||''}));render();if(tab==='boards')refreshCounts()},()=>{});
   subscribeMine();
   if(board)openBoard(board);
 });
@@ -467,13 +469,13 @@ $('#fbForm').addEventListener('submit',async e=>{
   const fail=m=>{msg.className='err';msg.textContent=m};
   if(!uid)return fail('아직 접속 중이에요. 잠시 후 다시 눌러 주세요.');
   if(cfg.open===false)return fail('지금은 피드백 작성 시간이 아니에요.');
-  const presenter=norm($('#presenter').value),type=document.querySelector('input[name=typ]:checked')?.value,text=$('#fbText').value.trim(),pkey=pkeyOf(presenter);
-  if(!presenter||!pkey)return fail('발표자 이름을 적어 주세요.');
+  const presenter=norm($('#presenter').value),type=document.querySelector('input[name=typ]:checked')?.value,text=$('#fbText').value.trim(),pkey=keyFor(me.cls,presenter);
+  if(!presenter||!pkeyOf(presenter))return fail('발표자 이름을 적어 주세요.');
   if(!type)return fail('좋은 점 / 궁금한 점 / 제안하고 싶은 점 중 하나를 골라 주세요.');
   if(text.length<5)return fail('피드백을 5글자 이상 적어 주세요.');
   const btn=$('#postBtn');btn.disabled=true;
   try{
-    if(!presDocs.some(p=>p.k===pkey))await setDoc(doc(db,'presenters',pkey),{name:presenter,createdAt:serverTimestamp()}).catch(()=>{});
+    if(!presDocs.some(p=>p.k===pkey))await setDoc(doc(db,'presenters',pkey),{name:presenter,cls:me.cls,createdAt:serverTimestamp()}).catch(()=>{});
     await addDoc(FB,{uid,cls:me.cls,name:me.name,presenter,pkey,type,text,hidden:false,createdAt:serverTimestamp(),updatedAt:null});
     $('#fbText').value='';$('#cnt').textContent='0 / 300';
     document.querySelectorAll('input[name=typ]').forEach(r=>r.checked=false);
@@ -524,12 +526,12 @@ $('#eCancel').addEventListener('click',()=>$('#editDlg').close());
 $('#editForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const it=editing;if(!it)return;
-  const presenter=norm($('#ePres').value),type=document.querySelector('input[name=etyp]:checked')?.value,text=$('#eText').value.trim(),pkey=pkeyOf(presenter),m=$('#eMsg');
-  if(!pkey||!type||text.length<5)return m.textContent='발표자, 유형, 내용(5글자 이상)을 모두 채워 주세요.';
+  const presenter=norm($('#ePres').value),type=document.querySelector('input[name=etyp]:checked')?.value,text=$('#eText').value.trim(),pkey=keyFor(it.cls,presenter),m=$('#eMsg');
+  if(!pkeyOf(presenter)||!type||text.length<5)return m.textContent='발표자, 유형, 내용(5글자 이상)을 모두 채워 주세요.';
   $('#eSave').disabled=true;
   try{
     const D=it.who==='admin'?aDb:db;
-    if(!presDocs.some(p=>p.k===pkey))await setDoc(doc(D,'presenters',pkey),{name:presenter,createdAt:serverTimestamp()}).catch(()=>{});
+    if(!presDocs.some(p=>p.k===pkey))await setDoc(doc(D,'presenters',pkey),{name:presenter,cls:it.cls,createdAt:serverTimestamp()}).catch(()=>{});
     await updateDoc(doc(D,'feedback',it.id),{presenter,pkey,type,text,updatedAt:serverTimestamp()});
     $('#editDlg').close();toast('수정했어요.');
   }catch(err){m.textContent=errText(err)}
@@ -537,17 +539,12 @@ $('#editForm').addEventListener('submit',async e=>{
 });
 
 /* ---------- 보드 (선택한 발표자만 실시간 구독 → 읽기 사용량 절약) ---------- */
-function presenterList(){
-  const map=new Map();
-  cfg.presenters.forEach(p=>{const k=pkeyOf(p);if(k&&!map.has(k))map.set(k,norm(p))});
-  presDocs.forEach(p=>{if(!map.has(p.k))map.set(p.k,p.name)});
-  const order=cfg.presenters.map(pkeyOf);
-  return[...map.entries()].map(([k,name])=>({k,name,n:counts[k]})).sort((a,b)=>{const ia=order.indexOf(a.k),ib=order.indexOf(b.k);if(ia>-1||ib>-1)return(ia<0?1e9:ia)-(ib<0?1e9:ib);return a.name.localeCompare(b.name,'ko')});
+function presenterList(cls){
+  return presDocs.filter(p=>p.cls===cls).map(p=>({...p,n:counts[p.k]})).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
 }
-let countAt=0;
 async function refreshCounts(){
-  if(!uid||Date.now()-countAt<15000)return;countAt=Date.now();
-  await Promise.all(presenterList().map(async p=>{
+  const cls=boardCls;if(!uid||!cls||Date.now()-(countAt[cls]||0)<15000)return;countAt[cls]=Date.now();
+  await Promise.all(presenterList(cls).map(async p=>{
     try{const r=await getCountFromServer(query(FB,where('pkey','==',p.k),where('hidden','==',false)));counts[p.k]=r.data().count}catch(e){}
   }));
   renderBoards();
@@ -566,19 +563,22 @@ function openBoard(k){
   renderBoards();
 }
 function renderBoards(fresh=new Set()){
-  const list=presenterList();
-  $('#presChips').innerHTML=list.length?list.map(p=>`<button type="button" class="chip" data-board="${esc(p.k)}" aria-pressed="${p.k===board}">${esc(p.name)}<b>${p.n??'·'}</b></button>`).join(''):`<div class="card empty moaEmpty"><span class="ico" aria-hidden="true">${CH.moa(0)}</span>아직 피드백이 없어요. 첫 피드백이 올라오면 여기에 발표자가 나타나요.</div>`;
+  if(!boardCls||!cfg.classes.includes(boardCls))boardCls=me&&cfg.classes.includes(me.cls)?me.cls:cfg.classes[0];
+  $('#clsChips').innerHTML=cfg.classes.map(c=>`<button type="button" class="chip" data-cls="${esc(c)}" aria-pressed="${c===boardCls}">${esc(c)}</button>`).join('');
+  const list=presenterList(boardCls);
+  $('#presChips').innerHTML=list.length?list.map(p=>`<button type="button" class="chip" data-board="${esc(p.k)}" aria-pressed="${p.k===board}">${esc(p.name)}<b>${p.n??'·'}</b></button>`).join(''):`<div class="card empty moaEmpty"><span class="ico" aria-hidden="true">${CH.moa(0)}</span>${esc(boardCls)}에는 아직 피드백이 없어요. 첫 피드백이 올라오면 여기에 발표자가 나타나요.</div>`;
   const cur=list.find(p=>p.k===board);
   if(!cur){$('#boardWrap').innerHTML=list.length?'<p class="mute" style="margin-top:22px">위에서 발표자를 선택하세요.</p>':'';return}
   const items=boardItems.slice().sort((a,b)=>ms(a.createdAt)-ms(b.createdAt));
   const by=x=>cfg.showNames?`${esc(x.cls)} ${esc(x.name)}`:'익명';
   $('#boardWrap').innerHTML=`
-    <div class="boardHead"><h2>${esc(cur.name)}의 탐구 발표</h2><span class="mute">피드백 ${items.length}개</span></div>
+    <div class="boardHead"><h2>${esc(cur.cls)} ${esc(cur.name)}의 탐구 발표</h2><span class="mute">피드백 ${items.length}개</span></div>
     <div class="board">${Object.entries(TYPES).map(([t,label])=>{const xs=items.filter(x=>x.type===t);return`
       <div class="col"><div class="colHead t-${t}"><span class="lbl"><span class="ico" aria-hidden="true">${CH[CHT[t]]()}</span>${label}</span><span>${xs.length}</span></div>
       <div class="list">${xs.length?xs.map(x=>`<div class="note t-${t}${fresh.has(x.id)?' new':''}"><div class="txt">${esc(x.text)}</div><div class="by">${by(x)} · ${fmt(x.createdAt)}</div></div>`).join(''):'<div class="empty">아직 없어요.</div>'}</div></div>`}).join('')}
     </div>`;
 }
+$('#clsChips').addEventListener('click',e=>{const b=e.target.closest('[data-cls]');if(!b||b.dataset.cls===boardCls)return;boardCls=b.dataset.cls;openBoard(null);refreshCounts()});
 $('#presChips').addEventListener('click',e=>{const b=e.target.closest('[data-board]');if(!b)return;openBoard(b.dataset.board===board?null:b.dataset.board)});
 $('#fsBtn').addEventListener('click',()=>{const v=$('#v-boards');document.fullscreenElement?document.exitFullscreen():v.requestFullscreen?.().catch(()=>{})});
 
@@ -600,13 +600,13 @@ function startAdmin(){
 function stopAdmin(){unAdmin?.();unAdmin=null;isAdmin=false;aList=[];render()}
 function fillCfgForm(){
   if(document.activeElement?.closest('#cfgForm'))return;
-  $('#cfgClasses').value=cfg.classes.join(', ');$('#cfgPres').value=cfg.presenters.join(', ');
+  $('#cfgClasses').value=cfg.classes.join(', ');
   $('#cfgNames').checked=cfg.showNames!==false;$('#cfgOpen').checked=cfg.open!==false;
 }
 $('#cfgForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const split=v=>[...new Set(v.split(/[,\n]/).map(norm).filter(Boolean))];
-  const next={classes:split($('#cfgClasses').value),presenters:split($('#cfgPres').value),showNames:$('#cfgNames').checked,open:$('#cfgOpen').checked};
+  const next={classes:split($('#cfgClasses').value),presenters:[],showNames:$('#cfgNames').checked,open:$('#cfgOpen').checked};
   const m=$('#cfgMsg');
   if(!next.classes.length){m.className='small err';return m.textContent='학급을 하나 이상 적어 주세요.'}
   $('#cfgBtn').disabled=true;
@@ -620,7 +620,7 @@ function adminRows(){
 }
 function renderAdmin(){
   const keep=(sel,html)=>{const v=sel.value;sel.innerHTML=html;sel.value=[...sel.options].some(o=>o.value===v)?v:''};
-  const byP={};aList.forEach(x=>{(byP[x.pkey]??={name:x.presenter,n:0}).n++});
+  const byP={};aList.forEach(x=>{(byP[x.pkey]??={name:`${x.cls} · ${x.presenter}`,n:0}).n++});
   keep($('#fPres'),'<option value="">발표자 전체</option>'+Object.entries(byP).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko')).map(([k,v])=>`<option value="${esc(k)}">${esc(v.name)} (${v.n})</option>`).join(''));
   keep($('#fCls'),'<option value="">작성자 학급 전체</option>'+[...new Set(aList.map(x=>x.cls))].filter(Boolean).sort().map(c=>`<option>${esc(c)}</option>`).join(''));
   $('#stats').innerHTML=[['전체 피드백',aList.length],['발표자',Object.keys(byP).length],['숨김',aList.filter(x=>x.hidden).length],['부적절 의심',aList.filter(x=>x.flag).length]].map(([l,n])=>`<div><strong>${n}</strong>${l}</div>`).join('');
@@ -647,12 +647,13 @@ $('#xBtn').addEventListener('click',async()=>{
     const widths=[{wch:6},{wch:17},{wch:10},{wch:10},{wch:12},{wch:14},{wch:60},{wch:17},{wch:6}];
     const wb=X.utils.book_new();
     const ws=X.utils.aoa_to_sheet([head,...rows.map(line)]);ws['!cols']=widths;X.utils.book_append_sheet(wb,ws,'전체 피드백');
-    const groups={};rows.forEach(x=>(groups[x.pkey]??={name:x.presenter,xs:[]}).xs.push(x));
-    const gs=Object.values(groups).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-    const ws2=X.utils.aoa_to_sheet([['발표자','좋은 점','궁금한 점','제안하고 싶은 점','합계'],...gs.map(g=>[g.name,...Object.keys(TYPES).map(t=>g.xs.filter(x=>x.type===t).length),g.xs.length])]);
-    ws2['!cols']=[{wch:14},{wch:9},{wch:10},{wch:16},{wch:7}];X.utils.book_append_sheet(wb,ws2,'발표자별 요약');
+    const groups={};rows.forEach(x=>(groups[x.pkey]??={cls:x.cls,name:x.presenter,xs:[]}).xs.push(x));
+    const ci=c=>{const i=cfg.classes.indexOf(c);return i<0?999:i};
+    const gs=Object.values(groups).sort((a,b)=>ci(a.cls)-ci(b.cls)||a.cls.localeCompare(b.cls,'ko')||a.name.localeCompare(b.name,'ko'));
+    const ws2=X.utils.aoa_to_sheet([['학급','발표자','좋은 점','궁금한 점','제안하고 싶은 점','합계'],...gs.map(g=>[g.cls,g.name,...Object.keys(TYPES).map(t=>g.xs.filter(x=>x.type===t).length),g.xs.length])]);
+    ws2['!cols']=[{wch:8},{wch:14},{wch:9},{wch:10},{wch:16},{wch:7}];X.utils.book_append_sheet(wb,ws2,'발표자별 요약');
     const used=new Set(['전체 피드백','발표자별 요약']);
-    gs.forEach(g=>{let nm=g.name.replace(/[\[\]:*?\/\\]/g,'').slice(0,28)||'발표자',base=nm,i=2;while(used.has(nm))nm=base.slice(0,25)+'_'+i++;used.add(nm);
+    gs.forEach(g=>{let nm=`${g.cls} ${g.name}`.replace(/[\[\]:*?\/\\]/g,'').slice(0,28)||'발표자',base=nm,i=2;while(used.has(nm))nm=base.slice(0,25)+'_'+i++;used.add(nm);
       const w=X.utils.aoa_to_sheet([head,...g.xs.map(line)]);w['!cols']=widths;X.utils.book_append_sheet(wb,w,nm)});
     const d=new Date();
     X.writeFile(wb,`미적분1 심화탐구발표 피드백 ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.xlsx`);
@@ -674,7 +675,8 @@ function render(){
   $('#who').hidden=!me;if(me)$('#whoName').textContent=`${me.cls} ${me.name}`;
   $('#entry').hidden=!!me;$('#writer').hidden=!me;
   if(!me)fillClasses();
-  $('#presList').innerHTML=presenterList().map(p=>`<option value="${esc(p.name)}">`).join('');
+  $('#presHint').textContent=me?`(${me.cls} 발표자)`:'';
+  $('#presList').innerHTML=presenterList(me?.cls).map(p=>`<option value="${esc(p.name)}">`).join('');
   if(tab==='boards')renderBoards();
   $('#adminLogin').hidden=isAdmin;$('#adminBody').hidden=!isAdmin;
   if(tab==='admin'&&isAdmin){renderAdmin();loadXLSX().catch(()=>{})}
